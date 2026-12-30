@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小院工具箱 - 免费在线工具</title>
+<meta name="description" content="免费在线工具：二维码生成、图片压缩、字数统计、随机密码、小院改造预算估算。无需注册，打开即用。">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f1e7;color:#3a2e22}
+header{background:linear-gradient(135deg,#b5563c,#d98a5f);color:#fff;padding:28px 16px;text-align:center}
+header h1{font-size:28px}header p{opacity:.9;margin-top:6px;font-size:14px}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px}
+nav button{border:1px solid #d8c3a5;background:#fff;padding:8px 16px;border-radius:20px;cursor:pointer;font-size:15px}
+nav button.on{background:#b5563c;color:#fff;border-color:#b5563c}
+main{max-width:720px;margin:0 auto;padding:0 16px 40px}
+.card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06);display:none}
+.card.on{display:block}
+.card h2{font-size:19px;margin-bottom:12px}
+input,textarea,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:9px;font-size:15px;margin-bottom:10px}
+.btn{background:#b5563c;color:#fff;border:none;padding:11px 22px;border-radius:9px;font-size:15px;cursor:pointer}
+.out{margin-top:14px;font-size:15px;line-height:1.7;word-break:break-all}
+.out img{max-width:256px;display:block;margin:10px auto}
+.row{display:flex;gap:10px}.row>*{flex:1}
+label{font-size:13px;color:#8a7a66;display:block;margin-bottom:4px}
+footer{text-align:center;color:#a08b6f;font-size:13px;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>🏡 小院工具箱</h1><p>免费在线工具 · 无需注册 · 打开即用</p></header>
+<nav>
+<button class="on" data-t="qr">二维码生成</button>
+<button data-t="img">图片压缩</button>
+<button data-t="count">字数统计</button>
+<button data-t="pwd">随机密码</button>
+<button data-t="budget">小院预算</button>
+</nav>
+<main>
+<section class="card on" id="qr"><h2>二维码生成</h2>
+<input id="qrText" placeholder="输入网址或文字" value="https://example.com">
+<button class="btn" onclick="makeQR()">生成二维码</button>
+<div class="out" id="qrOut"></div></section>
+<section class="card" id="img"><h2>图片压缩</h2>
+<input type="file" id="imgFile" accept="image/*">
+<label>压缩质量 <span id="qVal">70</span>%</label>
+<input type="range" id="q" min="10" max="95" value="70" oninput="qVal.textContent=this.value">
+<button class="btn" onclick="compress()">压缩图片</button>
+<div class="out" id="imgOut"></div></section>
+<section class="card" id="count"><h2>字数统计</h2>
+<textarea id="txt" rows="7" placeholder="粘贴文字，实时统计" oninput="countTxt()"></textarea>
+<div class="out" id="countOut">总字数 0 · 中文 0 · 英文单词 0 · 行数 0</div></section>
+<section class="card" id="pwd"><h2>随机密码生成</h2>
+<label>长度</label><input type="number" id="pwdLen" value="16" min="6" max="64">
+<button class="btn" onclick="makePwd()">生成密码</button>
+<div class="out" id="pwdOut"></div></section>
+<section class="card" id="budget"><h2>小院改造预算估算</h2>
+<div class="row">
+<div><label>项目</label><select id="bType">
+<option value="600">柴火灶（约600元/个）</option>
+<option value="800">户外洗手台（约800元/个）</option>
+<option value="3000">户外厨房（约3000元/套）</option>
+<option value="450">菜畦小拱棚（约450元/个）</option>
+<option value="120">庭院灯（约120元/盏）</option>
+</select></div>
+<div><label>数量</label><input type="number" id="bNum" value="1" min="1"></div>
+</div>
+<button class="btn" onclick="budget()">估算预算</button>
+<div class="out" id="budgetOut"></div></section>
+</main>
+<footer>小院工具箱 · 手筑山居出品 · AI演示乡村小院改造</footer>
+<script>
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button,.card').forEach(e=>e.classList.remove('on'));
+ b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on')});
+function makeQR(){const t=qrText.value.trim();if(!t)return;
+ qrOut.innerHTML='<img alt="二维码" src="https://api.qrserver.com/v1/create-qr-code/?size=256x256&data='+encodeURIComponent(t)+'"><p style="text-align:center">长按保存图片</p>'}
+function compress(){const f=imgFile.files[0];if(!f){imgOut.textContent='先选择图片';return}
+ const img=new Image();img.onload=()=>{const c=document.createElement('canvas');
+ const scale=Math.min(1,1600/img.width);c.width=img.width*scale;c.height=img.height*scale;
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ c.toBlob(b=>{const url=URL.createObjectURL(b);
+  imgOut.innerHTML='原图 '+(f.size/1024).toFixed(0)+'KB → 压缩后 '+(b.size/1024).toFixed(0)+'KB<br><img src="'+url+'"><a href="'+url+'" download="compressed.jpg">下载压缩图</a>'},'image/jpeg',q.value/100)};
+ img.src=URL.createObjectURL(f)}
+function countTxt(){const t=txt.value;
+ const zh=(t.match(/[\u4e00-\u9fa5]/g)||[]).length;
+ const en=(t.match(/[A-Za-z]+/g)||[]).length;
+ const lines=t?t.split('\n').length:0;
+ countOut.textContent='总字数 '+t.length+' · 中文 '+zh+' · 英文单词 '+en+' · 行数 '+lines}
+function makePwd(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
+ const a=new Uint32Array(+pwdLen.value);crypto.getRandomValues(a);
+ const p=[...a].map(n=>chars[n%chars.length]).join('');
+ pwdOut.innerHTML='<b>'+p+'</b> <button class="btn" onclick="navigator.clipboard.writeText(\''+p+'\');this.textContent=\'已复制\'">复制</button>'}
+function budget(){const total=+bType.value*+bNum.value;
+ budgetOut.innerHTML='预估总预算约 <b>'+total.toLocaleString()+' 元</b>（材料估算，人工和地区价差另计）'}
+makeQR();
+</script>
+</body>
+</html>
